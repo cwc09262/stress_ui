@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}LLM Feedback App{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav>
+        <!-- Always use url_for() with the Python function name -->
+        <a href="{{ url_for('index') }}">Home</a> |
+        <a href="{{ url_for('history') }}">History</a> |
+        <a href="{{ url_for('about') }}">About</a>
+    </nav>
+    <hr>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
