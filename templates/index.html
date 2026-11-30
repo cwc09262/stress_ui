@@ -1,83 +1,68 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Submit for Feedback</title>
-    <style>
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            max-width: 720px;
-            margin: 3rem auto;
-            padding: 0 1.5rem;
-            line-height: 1.6;
-            color: #1f2937;
-            background-color: #f9fafb;
-        }
-        .card {
-            background: #ffffff;
-            padding: 2rem;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-        }
-        h1 { margin-top: 0; font-size: 1.5rem; }
-        label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
-        textarea {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 0.75rem;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-            font-family: inherit;
-            font-size: 1rem;
-            resize: vertical;
-        }
-        textarea:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-        }
-        button {
-            margin-top: 1rem;
-            padding: 0.7rem 1.4rem;
-            font-size: 1rem;
-            font-weight: 600;
-            color: #ffffff;
-            background-color: #2563eb;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-        button:hover { background-color: #1d4ed8; }
-        button:disabled { background-color: #93c5fd; cursor: not-allowed; }
-    </style>
-</head>
-<body>
-    <div class="card">
-        <h1>Get AI Feedback</h1>
-        <p>Paste your text below to receive structured strengths and suggestions for improvement.</p>
+{% extends "base.html" %}
 
-        <form id="feedback-form" action="{{ url_for('results') }}" method="POST">
-            <label for="submission">Your Submission</label>
-            <textarea
-                id="submission"
-                name="submission"
-                rows="10"
-                placeholder="Write or paste your content here..."
-                required
-            ></textarea>
-            <button type="submit" id="submit-btn">Generate Feedback</button>
-        </form>
-    </div>
+{% block title %}Submit for Feedback{% endblock %}
 
-    <script>
-        const form = document.getElementById("feedback-form");
-        const btn = document.getElementById("submit-btn");
+{% block head %}
+<style>
+    label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+    textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 1rem;
+        resize: vertical;
+    }
+    textarea:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    button {
+        margin-top: 1rem;
+        padding: 0.7rem 1.4rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #ffffff;
+        background-color: #2563eb;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    button:hover { background-color: #1d4ed8; }
+    button:disabled { background-color: #93c5fd; cursor: not-allowed; }
+</style>
+{% endblock %}
 
-        form.addEventListener("submit", () => {
-            btn.disabled = true;
-            btn.textContent = "Analyzing...";
-        });
-    </script>
-</body>
-</html>
+{% block content %}
+<div class="card">
+    <h1>Get AI Feedback</h1>
+    <p>Paste your text below to receive structured strengths and suggestions for improvement.</p>
+
+    <form id="feedback-form" action="{{ url_for('results') }}" method="POST">
+        <label for="submission">Your Submission</label>
+        <textarea
+            id="submission"
+            name="submission"
+            rows="10"
+            placeholder="Write or paste your content here..."
+            required
+        ></textarea>
+        <button type="submit" id="submit-btn">Generate Feedback</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const form = document.getElementById("feedback-form");
+    const btn = document.getElementById("submit-btn");
+
+    form.addEventListener("submit", () => {
+        btn.disabled = true;
+        btn.textContent = "Analyzing...";
+    });
+</script>
+{% endblock %}

@@ -1,21 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>{% block title %}LLM Feedback App{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <meta charset="UTF-8">
+  <title>{% block title %}My Flask App{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
 </head>
 <body>
-    <nav>
-        <!-- Always use url_for() with the Python function name -->
-        <a href="{{ url_for('index') }}">Home</a> |
-        <a href="{{ url_for('history') }}">History</a> |
-        <a href="{{ url_for('about') }}">About</a>
-    </nav>
-    <hr>
+  <nav>
+    <center><h1>Are You Stressed ... Let's Find Out! </h1></center>
+    <a href="{{ url_for('index') }}">Home</a>
+    <a href="{{ url_for('results') }}">Results</a>
+  </nav>
 
-    <main>
-        {% block content %}{% endblock %}
-    </main>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <p>&copy; 2026 My Flask App</p>
+  </footer>
+
+  {% block scripts %}{% endblock %}
 </body>
 </html>
