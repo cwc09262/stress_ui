@@ -1,0 +1,14 @@
+# Virtual environments
+flask_venv/
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Secrets (API keys etc.)
+.env
+
+# macOS
+.DS_Store
