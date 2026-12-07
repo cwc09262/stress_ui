@@ -23,6 +23,33 @@
   </div>
 </section>
 
+{% if result.drivers.up or result.drivers.down %}
+<section class="card">
+  <h2>What's behind this result</h2>
+  <p class="muted">Compared with an average student in the model's training data,
+     these answers moved your result the most. They're patterns the model learned
+     from that data, so now and then one may look surprising.</p>
+
+  <div class="drivers">
+    {% for direction, title in [("up", "Pushed your stress up"), ("down", "Helped keep it down")] %}
+    {% if result.drivers[direction] %}
+    <div class="driver-group driver-group--{{ direction }}">
+      <h3>{{ title }}</h3>
+      <ul>
+        {% for d in result.drivers[direction] %}
+        <li class="driver">
+          <span class="driver-label">{{ d.label }} <span class="driver-answer">{{ d.answer }}</span></span>
+          <span class="driver-track" aria-hidden="true"><span class="driver-fill" style="width: {{ d.width }}%"></span></span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
 <section class="card">
   <h2>Things that may help</h2>
   <ul class="tips">
@@ -42,7 +69,7 @@
     {% for f in group.fields %}
     <div>
       <dt>{{ f.label }}</dt>
-      <dd>{{ answers[f.name]|num }}{% if f.kind == "slider" %} / {{ f.max }}{% elif f.unit == "%" %}%{% elif f.unit %} {{ f.unit }}{% endif %}</dd>
+      <dd>{{ format_answer(f.name, answers[f.name]) }}</dd>
     </div>
     {% endfor %}
   </dl>

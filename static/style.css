@@ -226,6 +226,20 @@ input:focus-visible {
 .prob-fill--high     { background: var(--high); }
 .prob-value { text-align: right; font-variant-numeric: tabular-nums; }
 
+.muted { color: var(--muted); margin: -0.5rem 0 1rem; font-size: 0.95rem; }
+
+.drivers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
+.driver-group h3 { margin-top: 0; }
+.driver-group--up   { --driver-color: var(--high); }
+.driver-group--down { --driver-color: var(--low); }
+.driver-group h3 { color: var(--driver-color); }
+.driver-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.driver { display: grid; gap: 0.3rem; }
+.driver-label { font-weight: 600; font-size: 0.95rem; }
+.driver-answer { font-weight: 400; color: var(--muted); margin-left: 0.35rem; }
+.driver-track { display: block; height: 0.5rem; background: #eef0f4; border-radius: 999px; overflow: hidden; }
+.driver-fill { display: block; height: 100%; background: var(--driver-color); border-radius: 999px; }
+
 .tips { margin: 0 0 1rem; padding-left: 1.25rem; }
 .tips li { margin-bottom: 0.4rem; }
 

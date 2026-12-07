@@ -1,7 +1,8 @@
 from flask import Flask, render_template, request, redirect, url_for
 
+from services.advice import build_result
 from services.model_service import FEATURES, predict
-from services.questions import FIELDS, GROUPS, form_values, parse_answers
+from services.questions import FIELDS, GROUPS, form_values, format_answer, parse_answers
 
 app = Flask(__name__)
 
@@ -11,10 +12,7 @@ if _missing:
     raise RuntimeError(f"Form fields and model features don't match: {sorted(_missing)}")
 
 
-@app.template_filter("num")
-def format_number(value):
-    """76.8 -> '76.8', 26.0 -> '26'."""
-    return f"{float(value):g}"
+app.add_template_global(format_answer)
 
 
 # 1. Shows the questions. Query-string values (from "Adjust your answers") pre-fill it.
@@ -35,8 +33,8 @@ def results():
         return render_template("index.html", groups=GROUPS,
                                values=form_values(request.form), errors=errors), 400
 
-    return render_template("results.html", result=predict(answers),
-                           answers=answers, groups=GROUPS)
+    result = build_result(predict(answers), answers)
+    return render_template("results.html", result=result, answers=answers, groups=GROUPS)
 
 
 if __name__ == "__main__":

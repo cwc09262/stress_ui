@@ -1,50 +1,14 @@
-"""Loads the stress model once at startup and turns answers into a prediction."""
+"""Loads the stress model once at startup, makes predictions and explains them."""
 import pickle
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 MODEL_PATH = Path(__file__).resolve().parent.parent / "pickles" / "student_stress_rf_model.pkl"
 
-# What each class the model predicts means, and what we show for it.
-LEVELS = {
-    0: {
-        "key": "low",
-        "label": "Low Stress",
-        "summary": "Your answers look like those of students who reported low stress. "
-                   "Keep doing what's working.",
-        "tips": [
-            "Keep your sleep routine steady, even around exams.",
-            "Stay connected with friends and family.",
-            "Check in with yourself again when deadlines start piling up.",
-        ],
-    },
-    1: {
-        "key": "moderate",
-        "label": "Moderate Stress",
-        "summary": "Your answers look like those of students who reported moderate stress. "
-                   "Some areas may be worth paying attention to.",
-        "tips": [
-            "Aim for 7–9 hours of sleep. It affects mood and focus more than extra study time.",
-            "Break big assignments into small steps and put them on a calendar.",
-            "Talk to a friend, family member or advisor about what's weighing on you.",
-            "Build in short breaks: a walk, exercise or time away from screens.",
-        ],
-    },
-    2: {
-        "key": "high",
-        "label": "High Stress",
-        "summary": "Your answers look like those of students who reported high stress. "
-                   "It's worth taking seriously and reaching out for support.",
-        "tips": [
-            "Talk to someone you trust soon, and consider your campus counseling center.",
-            "If you're behind, email your instructors or advisor. They can often help "
-            "with extensions or a plan to catch up.",
-            "Protect your sleep. Being short on sleep makes everything else feel harder.",
-            "Look for anything you can drop or postpone for now.",
-        ],
-    },
-}
+# The model's classes, in order: 0 = low, 1 = moderate, 2 = high.
+LEVEL_KEYS = {0: "low", 1: "moderate", 2: "high"}
 
 
 def _load_model():
@@ -63,17 +27,50 @@ _model, FEATURES = _load_model()
 
 
 def predict(answers):
-    """answers: dict of feature name -> number. Returns the level and class probabilities."""
-    row = pd.DataFrame([[answers[name] for name in FEATURES]], columns=FEATURES)
-    probabilities = _model.predict_proba(row)[0]
+    """answers: dict of feature name -> number.
+
+    Returns the predicted level (0-2), the probability of each level, and how
+    much each answer pushed the prediction up or down (see _contributions).
+    """
+    row = [answers[name] for name in FEATURES]
+    probabilities = _model.predict_proba(pd.DataFrame([row], columns=FEATURES))[0]
     classes = [int(c) for c in _model.classes_]
-    level = classes[int(probabilities.argmax())]
 
     return {
-        **LEVELS[level],
-        "confidence": float(probabilities.max()),
-        "probabilities": [
-            {"key": LEVELS[c]["key"], "label": LEVELS[c]["label"], "value": float(p)}
-            for c, p in zip(classes, probabilities)
-        ],
+        "level": classes[int(probabilities.argmax())],
+        "probabilities": {c: float(p) for c, p in zip(classes, probabilities)},
+        "contributions": _contributions(row, classes),
     }
+
+
+def _contributions(row, classes):
+    """How much each answer moved the prediction, per feature.
+
+    Every split in a decision tree moves the class probabilities from the
+    parent node's to the child node's. Charging that change to the feature the
+    tree split on, and averaging over all trees, splits the prediction exactly
+    into: (training-data average) + (one contribution per feature).
+
+    We report each contribution on a single "stress" scale: its effect on the
+    expected stress level (0 = low, 1 = moderate, 2 = high). Positive values
+    pushed the prediction toward higher stress, negative toward lower.
+    """
+    x = np.asarray(row, dtype=np.float32)  # trees compare in float32
+    totals = np.zeros((len(FEATURES), len(classes)))
+
+    for tree in _model.estimators_:
+        t = tree.tree_
+        node = 0
+        prev = t.value[0, 0] / t.value[0, 0].sum()
+        while t.children_left[node] != -1:  # -1 marks a leaf
+            feature = t.feature[node]
+            if x[feature] <= t.threshold[node]:
+                node = t.children_left[node]
+            else:
+                node = t.children_right[node]
+            probs = t.value[node, 0] / t.value[node, 0].sum()
+            totals[feature] += probs - prev
+            prev = probs
+
+    per_feature = totals / len(_model.estimators_) @ np.array(classes, dtype=float)
+    return {name: float(v) for name, v in zip(FEATURES, per_feature)}
