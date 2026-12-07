@@ -1,68 +1,85 @@
 {% extends "base.html" %}
 
-{% block title %}Submit for Feedback{% endblock %}
-
-{% block head %}
-<style>
-    label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
-    textarea {
-        width: 100%;
-        box-sizing: border-box;
-        padding: 0.75rem;
-        border: 1px solid #d1d5db;
-        border-radius: 6px;
-        font-family: inherit;
-        font-size: 1rem;
-        resize: vertical;
-    }
-    textarea:focus {
-        outline: none;
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-    }
-    button {
-        margin-top: 1rem;
-        padding: 0.7rem 1.4rem;
-        font-size: 1rem;
-        font-weight: 600;
-        color: #ffffff;
-        background-color: #2563eb;
-        border: none;
-        border-radius: 6px;
-        cursor: pointer;
-    }
-    button:hover { background-color: #1d4ed8; }
-    button:disabled { background-color: #93c5fd; cursor: not-allowed; }
-</style>
-{% endblock %}
+{% block title %}Stress Check{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h1>Get AI Feedback</h1>
-    <p>Paste your text below to receive structured strengths and suggestions for improvement.</p>
+<section class="intro">
+  <h1>Check your stress level</h1>
+  <p>Answer ten quick questions about how you've been feeling and how your term is going.
+     A model trained on student data will estimate your stress level.</p>
+</section>
 
-    <form id="feedback-form" action="{{ url_for('results') }}" method="POST">
-        <label for="submission">Your Submission</label>
-        <textarea
-            id="submission"
-            name="submission"
-            rows="10"
-            placeholder="Write or paste your content here..."
-            required
-        ></textarea>
-        <button type="submit" id="submit-btn">Generate Feedback</button>
-    </form>
+{% if errors %}
+<div class="alert" role="alert">
+  Some answers need fixing ({{ errors|length }}). They're marked below.
 </div>
+{% endif %}
+
+<form id="stress-form" action="{{ url_for('results') }}" method="POST" novalidate>
+  {% for group in groups %}
+  <fieldset class="card">
+    <legend>{{ group.title }}</legend>
+    <p class="group-intro">{{ group.intro }}</p>
+
+    <div class="fields fields--{{ group.fields[0].kind }}">
+    {% for f in group.fields %}
+      {% set error = errors.get(f.name) %}
+      <div class="field{% if error %} field--error{% endif %}">
+        {% if f.kind == "slider" %}
+          <div class="slider-head">
+            <label for="{{ f.name }}">{{ f.label }}</label>
+            <output for="{{ f.name }}" id="{{ f.name }}-value">{{ values[f.name] }}</output>
+          </div>
+          <input type="range" id="{{ f.name }}" name="{{ f.name }}"
+                 min="{{ f.min }}" max="{{ f.max }}" step="{{ f.step }}"
+                 value="{{ values[f.name] }}"
+                 aria-describedby="{{ f.name }}-scale{% if error %} {{ f.name }}-error{% endif %}">
+          <div class="slider-scale" id="{{ f.name }}-scale">
+            <span>{{ f.min }} · {{ f.low }}</span><span>{{ f.high }} · {{ f.max }}</span>
+          </div>
+        {% else %}
+          <label for="{{ f.name }}">{{ f.label }}</label>
+          <div class="input-unit">
+            <input type="number" id="{{ f.name }}" name="{{ f.name }}"
+                   min="{{ f.min }}" max="{{ f.max }}" step="{{ f.step }}"
+                   value="{{ values[f.name] }}" inputmode="decimal" required
+                   {% if error %}aria-invalid="true"{% endif %}
+                   aria-describedby="{% if f.hint %}{{ f.name }}-hint {% endif %}{% if error %}{{ f.name }}-error{% endif %}">
+            {% if f.unit %}<span class="unit">{{ f.unit }}</span>{% endif %}
+          </div>
+          {% if f.hint %}<p class="hint" id="{{ f.name }}-hint">{{ f.hint }}</p>{% endif %}
+        {% endif %}
+        {% if error %}<p class="error" id="{{ f.name }}-error">{{ error }}</p>{% endif %}
+      </div>
+    {% endfor %}
+    </div>
+  </fieldset>
+  {% endfor %}
+
+  <button type="submit" class="button" id="submit-btn">See my result</button>
+</form>
 {% endblock %}
 
 {% block scripts %}
 <script>
-    const form = document.getElementById("feedback-form");
-    const btn = document.getElementById("submit-btn");
+  // Show each slider's current value next to its label.
+  document.querySelectorAll('input[type="range"]').forEach((slider) => {
+    const output = document.getElementById(slider.id + "-value");
+    const update = () => { output.textContent = slider.value; };
+    slider.addEventListener("input", update);
+    update();
+  });
 
-    form.addEventListener("submit", () => {
-        btn.disabled = true;
-        btn.textContent = "Analyzing...";
-    });
+  // Prevent double submits while the model runs.
+  const btn = document.getElementById("submit-btn");
+  document.getElementById("stress-form").addEventListener("submit", () => {
+    btn.disabled = true;
+    btn.textContent = "Analyzing...";
+  });
+  // Re-enable it if the user comes back with the browser's Back button.
+  window.addEventListener("pageshow", () => {
+    btn.disabled = false;
+    btn.textContent = "See my result";
+  });
 </script>
 {% endblock %}

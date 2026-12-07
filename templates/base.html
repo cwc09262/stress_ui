@@ -2,23 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>{% block title %}My Flask App{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Stress Check{% endblock %} · Are You Stressed?</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   {% block head %}{% endblock %}
 </head>
 <body>
-  <nav>
-    <center><h1>Are You Stressed ... Let's Find Out! </h1></center>
-    <a href="{{ url_for('index') }}">Home</a>
-    <a href="{{ url_for('results') }}">Results</a>
-  </nav>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}">Are You Stressed? <span>Let's Find Out!</span></a>
+  </header>
 
   <main>
     {% block content %}{% endblock %}
   </main>
 
-  <footer>
-    <p>&copy; 2026 My Flask App</p>
+  <footer class="site-footer">
+    <p>A student project using a machine learning model. It is not a medical diagnosis.</p>
+    <p>&copy; 2026</p>
   </footer>
 
   {% block scripts %}{% endblock %}
